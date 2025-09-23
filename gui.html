@@ -552,7 +552,7 @@
             const valorCategoriaAtual = categoriaSelect.value;
             categoriaSelect.innerHTML = `<option value="">Selecione...</option>`;
             allCategories.forEach(cat => categoriaSelect.innerHTML += `<option value="${cat}">${cat}</option>`);
-            categoriaSelect.innerHTML += `<option value="--nova--" style="font-weight:bold; color:#FF69B4;">+ Adicionar</option>`;
+            categoriaSelect.innerHTML += `<option value="--nova--" style="font-weight:bold; color:#007BFF;">+ Adicionar</option>`;
             if (valorCategoriaAtual) categoriaSelect.value = valorCategoriaAtual;
             if (!allCategories.includes('Investimento')) {
                 const opt = new Option('Investimento', 'Investimento');
@@ -588,7 +588,7 @@
                            (filtroStatus === 'todos' || (filtroStatus === 'pago' ? isPago : !isPago)) &&
                            (!filtroProxy || d.proxy_on_card);
                 })
-                .sort((a,b) => new Date(b.data) - new Date(a.data));
+                .sort((a,b) => new Date(b.data) - new Date(a.data)); 
             
             body.innerHTML = '';
 
@@ -633,7 +633,7 @@
                      }
                 }
 
-                acoesHtml += `<button onclick="window.editDespesa('${d.groupId}')" class="text-pink-500 text-sm font-medium ml-4">Editar</button>`;
+                acoesHtml += `<button onclick="window.editDespesa('${d.groupId}')" class="text-blue-500 text-sm font-medium ml-4">Editar</button>`;
                 acoesHtml += `<button onclick="window.deleteDespesa('${d.groupId}')" class="text-red-500 text-sm font-medium ml-4">Excluir</button>`;
 
                 const tr = document.createElement('tr');
@@ -889,6 +889,15 @@
             allDespesas = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             visibleItemsCount = ITEMS_PER_PAGE; // Reseta a paginação em cada atualização
             renderTable();
+        });
+
+        // --- Atualizador de Links ---
+        document.querySelectorAll('a').forEach(a => {
+            if (a.href.includes('.html')) {
+                const url = new URL(a.href);
+                url.searchParams.set('user', USER);
+                a.href = url.toString();
+            }
         });
     });
 </script>
