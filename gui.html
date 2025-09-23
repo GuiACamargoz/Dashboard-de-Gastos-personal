@@ -29,6 +29,10 @@
             font-size: 0.7rem; padding: 2px 6px; border-radius: 10px;
             margin-left: 8px; font-weight: 500;
         }
+        .status-badge {
+             font-size: 0.7rem; padding: 2px 8px; border-radius: 12px;
+             font-weight: 500;
+        }
         /* Estilos do Toggle Switch */
         .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
         .switch input { opacity: 0; width: 0; height: 0; }
@@ -36,6 +40,22 @@
         .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%;}
         input:checked + .slider { background-color: #007BFF; }
         input:checked + .slider:before { transform: translateX(26px); }
+        /* Toast Notification */
+        #toast {
+            position: fixed; bottom: 20px; right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: opacity 0.5s, transform 0.5s;
+            transform: translateY(100px);
+            opacity: 0;
+            z-index: 100;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        .toast-success { background-color: #10B981; }
+        .toast-error { background-color: #EF4444; }
     </style>
 </head>
 <body class="dark-mode-bg">
@@ -48,16 +68,19 @@
                          <h1 class="text-xl md:text-2xl font-bold" style="color: #007BFF;">Controle do Gui</h1>
                     </div>
                     <!-- Menu Desktop -->
-                    <div class="hidden md:block">
-                        <div class="ml-10 flex items-baseline space-x-4">
+                    <div class="hidden md:block ml-auto">
+                        <div class="ml-4 flex items-center md:ml-6 space-x-4">
                             <a href="index.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
                             <a href="gui.html" class="bg-blue-600 text-white px-3 py-2 rounded-md text-sm font-medium">Gui</a>
-                            <a href="kakau.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Kakau</a>
-                            <a href="historico.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Histórico</a>
+                            <a href="kakau.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium flex items-center gap-2">
+                                <span>Kakau</span>
+                                <div id="kakauStatusIndicator" class="w-2.5 h-2.5 bg-gray-500 rounded-full" title="Offline"></div>
+                            </a>
+                            <a href="investimentos.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Investimentos</a>
                         </div>
                     </div>
                     <!-- Botão Hamburger (Menu Mobile) -->
-                    <div class="md:hidden">
+                    <div class="md:hidden ml-2">
                         <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white">
                             <span class="sr-only">Abrir menu principal</span>
                             <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -74,8 +97,11 @@
                     <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
                         <a href="index.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
                         <a href="gui.html" class="bg-blue-600 text-white block px-3 py-2 rounded-md text-base font-medium">Gui</a>
-                        <a href="kakau.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Kakau</a>
-                        <a href="historico.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Histórico</a>
+                        <a href="kakau.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium flex items-center gap-2">
+                            <span>Kakau</span>
+                            <div id="kakauStatusIndicator-mobile" class="w-2.5 h-2.5 bg-gray-500 rounded-full" title="Offline"></div>
+                        </a>
+                        <a href="investimentos.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Investimentos</a>
                     </div>
                 </div>
             </nav>
@@ -172,9 +198,15 @@
                         Saldo restante: <span id="saldoRestante" class="font-bold">R$ 0,00</span>
                     </div>
                     <!-- Ações -->
-                    <div class="mt-6 text-right">
+                    <div id="formActions" class="mt-6 text-right">
                         <button type="button" id="cancelarBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg">Cancelar</button>
                         <button type="submit" class="btn-add text-white font-bold py-2 px-4 rounded-lg ml-2">Salvar Despesa</button>
+                    </div>
+                     <!-- Ações para Recorrentes Desativadas -->
+                    <div id="recorrenteActions" class="mt-6 p-4 border-t-2 border-yellow-500 bg-yellow-900 bg-opacity-20 rounded-b-lg text-right hidden">
+                        <p class="text-left text-yellow-300 mb-4">Esta é uma despesa recorrente desativada. O que deseja fazer?</p>
+                        <button type="button" id="encerrarBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg">Encerrar Definitivamente</button>
+                        <button type="button" id="reativarBtn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg ml-2">Reativar</button>
                     </div>
                 </form>
             </div>
@@ -191,9 +223,9 @@
                 </select>
                 <div class="flex items-center">
                     <label for="filtroProxy" class="text-sm font-medium dark-mode-text mr-2">Apenas Proxy?</label>
-                    <label class="switch" style="width: 40px; height: 20px;">
+                    <label class="switch">
                         <input type="checkbox" id="filtroProxy">
-                        <span class="slider" style="--slider-before-height: 12px; --slider-before-width: 12px; --slider-translate-x: 20px;"></span>
+                        <span class="slider"></span>
                     </label>
                 </div>
             </div>
@@ -216,17 +248,42 @@
                     <tbody id="despesasTableBody"></tbody>
                 </table>
             </div>
+            <div id="paginationContainer" class="mt-6 text-center">
+                <button id="loadMoreBtn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg hidden">Carregar Mais</button>
+            </div>
         </main>
     </div>
+
+    <!-- Modal de Confirmação -->
+    <div id="confirmationModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white dark-mode-card rounded-lg shadow-xl w-full max-w-md">
+            <div class="p-6">
+                <h3 class="text-lg font-medium dark-mode-text mb-4" id="modalMessage">Tem certeza?</h3>
+            </div>
+            <div class="bg-gray-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse rounded-b-lg">
+                <button type="button" id="modalConfirmBtn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 sm:ml-3 sm:w-auto sm:text-sm">
+                    Confirmar
+                </button>
+                <button type="button" id="modalCancelBtn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-500 shadow-sm px-4 py-2 bg-gray-700 text-base font-medium text-white hover:bg-gray-600 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class=""></div>
 
 <script type="module">
     // --- Configuração do Firebase ---
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc, query, where, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getDatabase, ref, onValue, set, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyDmPe48n8KJkLOpkZDKh7g6fsdxqhTihE4",
         authDomain: "meu-controle-financeiro-6d734.firebaseapp.com",
+        databaseURL: "https://meu-controle-financeiro-6d734-default-rtdb.firebaseio.com",
         projectId: "meu-controle-financeiro-6d734",
         storageBucket: "meu-controle-financeiro-6d734.firebasestorage.app",
         messagingSenderId: "843220693805",
@@ -236,11 +293,15 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const rtdb = getDatabase(app);
     const despesasCol = collection(db, 'despesas');
 
     document.addEventListener('DOMContentLoaded', () => {
         const USER = 'Gui';
+        const OTHER_USER = 'Kakau';
         let allDespesas = [];
+        const ITEMS_PER_PAGE = 15;
+        let visibleItemsCount = ITEMS_PER_PAGE;
 
         // --- Seletores de Elementos ---
         const toggleFormBtn = document.getElementById('toggleFormBtn');
@@ -258,6 +319,11 @@
         const novaCategoriaInput = document.getElementById('novaCategoriaInput');
         const mobileMenuButton = document.getElementById('mobile-menu-button');
         const mobileMenu = document.getElementById('mobile-menu');
+        const formActions = document.getElementById('formActions');
+        const recorrenteActions = document.getElementById('recorrenteActions');
+        const reativarBtn = document.getElementById('reativarBtn');
+        const encerrarBtn = document.getElementById('encerrarBtn');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
         
         // --- Controles de UI ---
         mobileMenuButton.addEventListener('click', () => {
@@ -294,6 +360,11 @@
         });
 
         addPagadorBtn.addEventListener('click', () => addPayerField());
+        
+        loadMoreBtn.addEventListener('click', () => {
+            visibleItemsCount += ITEMS_PER_PAGE;
+            renderTable();
+        });
 
         function addPayerField(nome = '', valor = '', pago = false) {
             const container = document.getElementById('pagadoresContainer');
@@ -360,6 +431,10 @@
             addPayerField(USER, '');
             novaCategoriaInput.classList.add('hidden');
             categoriaSelect.value = '';
+            
+            formActions.classList.remove('hidden');
+            recorrenteActions.classList.add('hidden');
+            despesaForm.querySelectorAll('input, select').forEach(el => el.disabled = false);
         }
 
         // --- CRUD com Firebase ---
@@ -376,7 +451,7 @@
             
             let categoriaValue = categoriaSelect.value;
             if (categoriaValue === '--nova--') categoriaValue = novaCategoriaInput.value.trim();
-            if (!categoriaValue) { alert('Por favor, selecione ou crie uma categoria.'); return; }
+            if (!categoriaValue) { showToast('Por favor, selecione ou crie uma categoria.', 'error'); return; }
 
             const formPayers = Array.from(document.querySelectorAll('.payer-field')).map(field => ({
                 nome: field.querySelector('input[type="text"]').value.trim(),
@@ -386,7 +461,7 @@
 
             if (formPayers.length > 1) {
                 const somaPayers = formPayers.reduce((acc, p) => acc + p.valor, 0);
-                if (Math.abs(somaPayers - valorParcela) > 0.01) { alert('A soma dos valores dos pagantes deve ser igual ao Valor da Parcela.'); return; }
+                if (Math.abs(somaPayers - valorParcela) > 0.01) { showToast('A soma dos pagantes deve ser igual ao valor da parcela.', 'error'); return; }
             } else if (formPayers.length === 1) {
                 formPayers[0].valor = valorParcela;
             }
@@ -432,11 +507,13 @@
                     totalParcelas: numParcelas,
                     valorParcela: valorParcela,
                     payers: payers,
+                    status: 'ativo'
                 });
             }
             
             await batch.commit();
             despesaFormContainer.classList.add('hidden');
+            showToast(`Despesa ${isEditing ? 'atualizada' : 'salva'} com sucesso!`);
         });
 
         // --- Renderização da Tabela e Filtros ---
@@ -475,8 +552,12 @@
             const valorCategoriaAtual = categoriaSelect.value;
             categoriaSelect.innerHTML = `<option value="">Selecione...</option>`;
             allCategories.forEach(cat => categoriaSelect.innerHTML += `<option value="${cat}">${cat}</option>`);
-            categoriaSelect.innerHTML += `<option value="--nova--" style="font-weight:bold; color:#007BFF;">+ Adicionar</option>`;
-            if(valorCategoriaAtual) categoriaSelect.value = valorCategoriaAtual;
+            categoriaSelect.innerHTML += `<option value="--nova--" style="font-weight:bold; color:#FF69B4;">+ Adicionar</option>`;
+            if (valorCategoriaAtual) categoriaSelect.value = valorCategoriaAtual;
+            if (!allCategories.includes('Investimento')) {
+                const opt = new Option('Investimento', 'Investimento');
+                categoriaSelect.insertBefore(opt, categoriaSelect.options[categoriaSelect.options.length-1]);
+            }
         }
 
         function renderTable() {
@@ -490,8 +571,7 @@
             const filtroProxy = document.getElementById('filtroProxy').checked;
             
             const body = document.getElementById('despesasTableBody');
-            body.innerHTML = '';
-
+            
             const despesasVisiveis = allDespesas
                 .filter(d => d.owner === USER || d.payers.some(p => p.nome === USER) || d.holder === USER);
 
@@ -508,18 +588,27 @@
                            (filtroStatus === 'todos' || (filtroStatus === 'pago' ? isPago : !isPago)) &&
                            (!filtroProxy || d.proxy_on_card);
                 })
-                .sort((a,b) => new Date(a.data) - new Date(b.data));
+                .sort((a,b) => new Date(b.data) - new Date(a.data));
+            
+            body.innerHTML = '';
 
-            if(despesasFiltradas.length === 0) {
+            const itemsToShow = despesasFiltradas.slice(0, visibleItemsCount);
+
+            if(itemsToShow.length === 0) {
                 body.innerHTML = `<tr><td colspan="10" class="text-center p-6 dark-mode-text">Nenhuma despesa encontrada.</td></tr>`;
+                loadMoreBtn.classList.add('hidden');
                 return;
             }
 
-            despesasFiltradas.forEach(d => {
+            itemsToShow.forEach(d => {
                 const userPayer = d.payers.find(p => p.nome === USER);
                 const suaParte = userPayer ? userPayer.valor : 0;
                 
                 let statusDisplay, acoesHtml = '';
+                
+                let badges = '';
+                if (d.proxy_on_card) badges += `<span class="proxy-badge">Proxy</span>`;
+                if (d.status === 'desativada') badges += `<span class="status-badge bg-gray-500 text-white">Desativada</span>`;
 
                 if (userPayer) {
                     const isPago = userPayer.pago;
@@ -537,14 +626,20 @@
                 } else {
                     statusDisplay = `<span class="px-2 py-1 text-xs font-medium rounded-full bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300">N/A</span>`;
                 }
+                
+                if (d.tipo === 'Fixa') {
+                     if (d.status !== 'desativada') {
+                        acoesHtml += `<button onclick="window.deactivateRecorrente('${d.groupId}')" class="text-yellow-500 text-sm font-medium ml-4">Desativar</button>`;
+                     }
+                }
 
-                acoesHtml += `<button onclick="window.editDespesa('${d.groupId}')" class="text-blue-500 text-sm font-medium ml-4">Editar</button>`;
+                acoesHtml += `<button onclick="window.editDespesa('${d.groupId}')" class="text-pink-500 text-sm font-medium ml-4">Editar</button>`;
                 acoesHtml += `<button onclick="window.deleteDespesa('${d.groupId}')" class="text-red-500 text-sm font-medium ml-4">Excluir</button>`;
 
                 const tr = document.createElement('tr');
                 tr.className = 'bg-white border-b dark-mode-card dark-mode-border';
                 tr.innerHTML = `
-                    <td class="px-6 py-4 font-medium text-gray-900 dark-mode-text">${d.descricao} ${d.proxy_on_card ? '<span class="proxy-badge">Proxy</span>' : ''}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900 dark-mode-text">${d.descricao} ${badges}</td>
                     <td class="px-6 py-4 dark-mode-text">${d.categoria}</td>
                     <td class="px-6 py-4 dark-mode-text">${d.owner}</td>
                     <td class="px-6 py-4 dark-mode-text">${d.holder}</td>
@@ -557,11 +652,21 @@
                 `;
                 body.appendChild(tr);
             });
+            
+            // Controle do botão Carregar Mais
+            if (despesasFiltradas.length > visibleItemsCount) {
+                loadMoreBtn.classList.remove('hidden');
+            } else {
+                loadMoreBtn.classList.add('hidden');
+            }
         }
 
-        // --- Ações da Tabela ---
+        // --- Ações da Tabela e Filtros ---
         document.querySelectorAll('#filtroMes, #filtroCategoria, #filtroMetodo, #filtroOwner, #filtroHolder, #filtroStatus, #filtroProxy').forEach(el => {
-            el.addEventListener('change', renderTable);
+            el.addEventListener('change', () => {
+                visibleItemsCount = ITEMS_PER_PAGE; // Reseta a contagem ao mudar o filtro
+                renderTable();
+            });
         });
         
         window.togglePagamento = async (docId, payerName) => {
@@ -575,11 +680,12 @@
                     return p;
                 });
                 await updateDoc(despesaRef, { payers });
+                showToast('Status de pagamento atualizado!');
             }
         };
         
         window.editDespesa = (groupId) => {
-            const primeiraParcela = allDespesas.find(d => d.groupId === groupId && d.parcelaAtual === 1);
+            const primeiraParcela = allDespesas.find(d => d.groupId === groupId);
             if(!primeiraParcela) return;
 
             resetForm();
@@ -609,12 +715,18 @@
             document.querySelectorAll('.payer-field').forEach(el => el.remove());
             primeiraParcela.payers.forEach(p => addPayerField(p.nome, p.valor.toFixed(2), p.pago));
 
+            if (primeiraParcela.status === 'desativada') {
+                formActions.classList.add('hidden');
+                recorrenteActions.classList.remove('hidden');
+                despesaForm.querySelectorAll('input, select').forEach(el => el.disabled = true);
+            }
+
             despesaFormContainer.classList.remove('hidden');
             window.scrollTo(0,0);
         };
         
-        window.deleteDespesa = async (groupId) => {
-            if (confirm('Tem certeza que deseja excluir todas as parcelas desta despesa?')) {
+        window.deleteDespesa = (groupId) => {
+            showConfirmation('Tem certeza que deseja excluir todas as parcelas desta despesa?', async () => {
                 const batch = writeBatch(db);
                 const q = query(despesasCol, where("groupId", "==", groupId));
                 const querySnapshot = await getDocs(q);
@@ -622,11 +734,160 @@
                     batch.delete(doc.ref);
                 });
                 await batch.commit();
-            }
+                showToast('Despesa excluída com sucesso!', 'error');
+            });
         };
+        
+        // --- Gerenciamento de Recorrentes ---
+        window.deactivateRecorrente = (groupId) => {
+            showConfirmation('Deseja desativar as parcelas futuras desta despesa? O histórico será mantido.', async () => {
+                const batch = writeBatch(db);
+                const mesAtual = new Date().toISOString().substring(0, 7);
+                const q = query(despesasCol, where("groupId", "==", groupId));
+                const snapshot = await getDocs(q);
+                
+                let count = 0;
+                snapshot.forEach(doc => {
+                    if (doc.data().data >= `${mesAtual}-01`) {
+                        batch.update(doc.ref, { status: 'desativada' });
+                        count++;
+                    }
+                });
+
+                if(count > 0) {
+                    await batch.commit();
+                    showToast('Despesa fixa desativada para os próximos meses.');
+                } else {
+                    showToast('Nenhuma parcela futura para desativar.', 'error');
+                }
+            });
+        };
+
+        reativarBtn.addEventListener('click', () => {
+             showConfirmation('Deseja reativar esta despesa para os próximos 12 meses?', async () => {
+                const groupId = document.getElementById('despesaId').value;
+                const numParcelas = 12;
+
+                const primeiraParcela = allDespesas.find(d => d.groupId === groupId);
+                if (!primeiraParcela) return;
+
+                const batch = writeBatch(db);
+                const dataHoje = new Date();
+
+                for (let i = 0; i < numParcelas; i++) {
+                    const dataParcela = new Date(dataHoje);
+                    dataParcela.setMonth(dataHoje.getMonth() + i);
+                    
+                    const newDocRef = doc(collection(db, "despesas"));
+                    batch.set(newDocRef, {
+                        ...primeiraParcela,
+                        data: dataParcela.toISOString().split('T')[0],
+                        parcelaAtual: i + 1,
+                        totalParcelas: numParcelas,
+                        status: 'ativo',
+                        payers: primeiraParcela.payers.map(p => ({...p, pago: false}))
+                    });
+                }
+                await batch.commit();
+                despesaFormContainer.classList.add('hidden');
+                showToast('Despesa reativada com sucesso!');
+            });
+        });
+
+        encerrarBtn.addEventListener('click', () => {
+            showConfirmation('Tem certeza que deseja encerrar esta despesa? Ela permanecerá no histórico como desativada e não poderá ser reativada.', () => {
+                despesaFormContainer.classList.add('hidden');
+                showToast('Despesa encerrada.');
+            });
+        });
+
+        // --- Lógica do Modal de Confirmação ---
+        const confirmationModal = document.getElementById('confirmationModal');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        let confirmCallback = null;
+
+        modalCancelBtn.addEventListener('click', () => confirmationModal.classList.add('hidden'));
+        modalConfirmBtn.addEventListener('click', () => {
+            if (confirmCallback) {
+                confirmCallback();
+            }
+            confirmationModal.classList.add('hidden');
+        });
+
+        function showConfirmation(message, onConfirm) {
+            modalMessage.textContent = message;
+            confirmCallback = onConfirm;
+            confirmationModal.classList.remove('hidden');
+        }
+
+        // --- Lógica do Toast ---
+        const toast = document.getElementById('toast');
+        let toastTimeout;
+
+        function showToast(message, type = 'success') {
+            clearTimeout(toastTimeout);
+            toast.textContent = message;
+            toast.className = type === 'success' ? 'toast-success' : 'toast-error';
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // --- Lógica de Presença em Tempo Real ---
+        const userStatusDatabaseRef = ref(rtdb, '/status/' + USER);
+        const otherUserStatusDatabaseRef = ref(rtdb, '/status/' + OTHER_USER);
+
+        const isOnlineForDatabase = {
+            state: 'online',
+            last_changed: serverTimestamp(),
+        };
+
+        const isOfflineForDatabase = {
+            state: 'offline',
+            last_changed: serverTimestamp(),
+        };
+
+        onValue(ref(rtdb, '.info/connected'), (snapshot) => {
+            if (snapshot.val() === false) {
+                return;
+            }
+            onDisconnect(userStatusDatabaseRef).set(isOfflineForDatabase).then(() => {
+                set(userStatusDatabaseRef, isOnlineForDatabase);
+            });
+        });
+
+        onValue(otherUserStatusDatabaseRef, (snapshot) => {
+            const status = snapshot.val();
+            const guiStatusIndicator = document.getElementById('guiStatusIndicator');
+            const guiStatusIndicatorMobile = document.getElementById('guiStatusIndicator-mobile');
+            const indicators = [guiStatusIndicator, guiStatusIndicatorMobile];
+
+            indicators.forEach(indicator => {
+                if (indicator) {
+                    if (status && status.state === 'online') {
+                        indicator.classList.remove('bg-gray-500');
+                        indicator.classList.add('bg-green-500');
+                        indicator.title = 'Online';
+                    } else {
+                        indicator.classList.remove('bg-green-500');
+                        indicator.classList.add('bg-gray-500');
+                        if (status && status.last_changed) {
+                            const lastSeen = new Date(status.last_changed).toLocaleString('pt-BR');
+                            indicator.title = `Visto por último: ${lastSeen}`;
+                        } else {
+                            indicator.title = 'Offline';
+                        }
+                    }
+                }
+            });
+        });
         
         onSnapshot(despesasCol, (snapshot) => {
             allDespesas = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            visibleItemsCount = ITEMS_PER_PAGE; // Reseta a paginação em cada atualização
             renderTable();
         });
     });
