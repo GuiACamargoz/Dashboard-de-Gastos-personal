@@ -861,9 +861,9 @@
 
         onValue(otherUserStatusDatabaseRef, (snapshot) => {
             const status = snapshot.val();
-            const guiStatusIndicator = document.getElementById('guiStatusIndicator');
-            const guiStatusIndicatorMobile = document.getElementById('guiStatusIndicator-mobile');
-            const indicators = [guiStatusIndicator, guiStatusIndicatorMobile];
+            const kakauStatusIndicator = document.getElementById('kakauStatusIndicator');
+            const kakauStatusIndicatorMobile = document.getElementById('kakauStatusIndicator-mobile');
+            const indicators = [kakauStatusIndicator, kakauStatusIndicatorMobile];
 
             indicators.forEach(indicator => {
                 if (indicator) {
@@ -893,10 +893,13 @@
 
         // --- Atualizador de Links ---
         document.querySelectorAll('a').forEach(a => {
-            if (a.href.includes('.html')) {
-                const url = new URL(a.href);
-                url.searchParams.set('user', USER);
-                a.href = url.toString();
+            const href = a.getAttribute('href');
+            if (href && href.includes('.html')) {
+                if (href.includes('?')) {
+                    a.href = `${href}&user=${USER}`;
+                } else {
+                    a.href = `${href}?user=${USER}`;
+                }
             }
         });
     });
