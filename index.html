@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Financeiro</title>
+    <title>Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,11 +12,15 @@
         .dark .dark-mode-card { background-color: #1f2937; }
         .dark .dark-mode-text { color: #d1d5db; }
         .dark .dark-mode-border { border-color: #374151; }
-        .chart-container {
-            position: relative;
-            height: 40vh;
-            width: 100%;
-        }
+        .chart-container { position: relative; height: 40vh; width: 100%; }
+        .table-header { background-color: #1e293b; }
+        /* Estilos do Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #4b5563; transition: .4s; border-radius: 24px;}
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%;}
+        input:checked + .slider { background-color: #8B5CF6; }
+        input:checked + .slider:before { transform: translateX(26px); }
     </style>
 </head>
 <body class="dark-mode-bg">
@@ -28,17 +32,37 @@
                     <div class="flex-shrink-0">
                          <h1 class="text-xl md:text-2xl font-bold" style="color: #8B5CF6;">Dashboard</h1>
                     </div>
+                    <!-- Busca Global -->
+                    <div class="flex-1 flex justify-center px-2 lg:ml-6 lg:justify-end">
+                        <div class="max-w-lg w-full lg:max-w-xs">
+                            <label for="search" class="sr-only">Buscar</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </div>
+                                <input id="globalSearch" class="block w-full pl-10 pr-3 py-2 border border-transparent rounded-md leading-5 bg-gray-700 text-gray-300 placeholder-gray-400 focus:outline-none focus:bg-white focus:text-gray-900 sm:text-sm transition duration-150 ease-in-out" placeholder="Buscar e pressione Enter..." type="search">
+                            </div>
+                        </div>
+                    </div>
                     <!-- Menu Desktop -->
                     <div class="hidden md:block">
-                        <div class="ml-10 flex items-baseline space-x-4">
+                        <div class="ml-4 flex items-center md:ml-6 space-x-4">
                             <a href="index.html" class="bg-purple-600 text-white px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
-                            <a href="gui.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Gui</a>
-                            <a href="kakau.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Kakau</a>
-                            <a href="historico.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Histórico</a>
+                            <a href="gui.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium flex items-center gap-2">
+                                <span>Gui</span>
+                                <div id="guiStatusIndicator" class="w-2.5 h-2.5 bg-gray-500 rounded-full" title="Offline"></div>
+                            </a>
+                            <a href="kakau.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium flex items-center gap-2">
+                                <span>Kakau</span>
+                                <div id="kakauStatusIndicator" class="w-2.5 h-2.5 bg-gray-500 rounded-full" title="Offline"></div>
+                            </a>
+                            <a href="investimentos.html" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Investimentos</a>
                         </div>
                     </div>
                     <!-- Botão Hamburger (Menu Mobile) -->
-                    <div class="md:hidden">
+                    <div class="md:hidden ml-2">
                         <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white">
                             <span class="sr-only">Abrir menu principal</span>
                             <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -51,12 +75,18 @@
                     </div>
                 </div>
                 <!-- Menu Mobile (links) -->
-                <div id="mobile-menu" class="md:hidden hidden">
+                 <div id="mobile-menu" class="md:hidden hidden">
                     <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
                         <a href="index.html" class="bg-purple-600 text-white block px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
-                        <a href="gui.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Gui</a>
-                        <a href="kakau.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Kakau</a>
-                        <a href="historico.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Histórico</a>
+                        <a href="gui.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium flex items-center gap-2">
+                            <span>Gui</span>
+                            <div id="guiStatusIndicator-mobile" class="w-2.5 h-2.5 bg-gray-500 rounded-full" title="Offline"></div>
+                        </a>
+                        <a href="kakau.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium flex items-center gap-2">
+                            <span>Kakau</span>
+                            <div id="kakauStatusIndicator-mobile" class="w-2.5 h-2.5 bg-gray-500 rounded-full" title="Offline"></div>
+                        </a>
+                        <a href="investimentos.html" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Investimentos</a>
                     </div>
                 </div>
             </nav>
@@ -64,9 +94,18 @@
 
         <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <!-- Filtros -->
-            <div class="bg-white dark-mode-card p-4 rounded-lg shadow-md mb-8 flex flex-col sm:flex-row items-center gap-4">
-                <label for="filtroMes" class="text-sm font-medium text-gray-700 dark-mode-text">Mês de Referência:</label>
-                <select id="filtroMes" class="w-full sm:w-auto bg-gray-700 border-none rounded-md p-2 text-sm font-medium dark-mode-text"></select>
+            <div class="bg-white dark-mode-card p-4 rounded-lg shadow-md mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <label for="filtroMes" class="text-sm font-medium text-gray-700 dark-mode-text">Selecione o Mês:</label>
+                    <select id="filtroMes" class="w-full sm:w-auto bg-gray-700 border-none rounded-md p-2 text-sm font-medium dark-mode-text"></select>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-medium text-gray-700 dark-mode-text">Incluir investimento no total</span>
+                    <label class="switch">
+                        <input type="checkbox" id="includeInvestmentToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
             </div>
 
             <!-- Resumo do Mês -->
@@ -77,29 +116,73 @@
             <!-- Gráficos -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div class="bg-white dark-mode-card p-4 md:p-6 rounded-lg shadow-md">
+                    <h2 class="text-lg md:text-xl font-semibold mb-4 dark-mode-text">Evolução de Gastos (Gui vs Kakau)</h2>
+                    <div class="chart-container">
+                        <canvas id="evolucaoChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white dark-mode-card p-4 md:p-6 rounded-lg shadow-md">
                     <h2 class="text-lg md:text-xl font-semibold mb-4 dark-mode-text">Gastos Pessoais por Categoria</h2>
                     <div class="chart-container">
                         <canvas id="categoriaChart"></canvas>
                     </div>
                 </div>
-                <div class="bg-white dark-mode-card p-4 md:p-6 rounded-lg shadow-md">
-                    <h2 class="text-lg md:text-xl font-semibold mb-4 dark-mode-text">Comparativo de Gastos Pessoais</h2>
+                 <div class="bg-white dark-mode-card p-4 md:p-6 rounded-lg shadow-md">
+                    <h2 class="text-lg md:text-xl font-semibold mb-4 dark-mode-text">Gastos Pessoais por Tipo</h2>
                     <div class="chart-container">
-                        <canvas id="comparativoChart"></canvas>
+                        <canvas id="tipoChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white dark-mode-card p-4 md:p-6 rounded-lg shadow-md">
+                    <h2 class="text-lg md:text-xl font-semibold mb-4 dark-mode-text">Uso por Método de Pagamento (Total)</h2>
+                    <div class="chart-container">
+                        <canvas id="metodoChart"></canvas>
                     </div>
                 </div>
             </div>
         </main>
     </div>
 
+    <!-- Modal para Lista Filtrada -->
+    <div id="filteredListModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white dark-mode-card rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center p-4 border-b dark-mode-border">
+                <h2 id="modalTitle" class="text-xl font-semibold dark-mode-text">Detalhes</h2>
+                <button id="closeModalBtn" class="text-gray-200 text-3xl hover:text-white">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                    <thead class="text-xs text-gray-700 uppercase table-header">
+                        <tr>
+                            <th scope="col" class="px-6 py-3">Descrição</th>
+                            <th scope="col" class="px-6 py-3">Data</th>
+                            <th scope="col" class="px-6 py-3">Parcela</th>
+                            <th scope="col" class="px-6 py-3">Valor (Total)</th>
+                            <th scope="col" class="px-6 py-3">Pagantes</th>
+                            <th scope="col" class="px-6 py-3">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalTableBody">
+                        <!-- Linhas da tabela serão inseridas aqui -->
+                    </tbody>
+                </table>
+            </div>
+             <div class="p-4 border-t dark-mode-border text-right">
+                <button id="clearFilterBtn" class="bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded-md text-sm font-medium">Fechar</button>
+            </div>
+        </div>
+    </div>
+
 <script type="module">
     // --- Configuração do Firebase ---
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyDmPe48n8KJkLOpkZDKh7g6fsdxqhTihE4",
         authDomain: "meu-controle-financeiro-6d734.firebaseapp.com",
+        databaseURL: "https://meu-controle-financeiro-6d734-default-rtdb.firebaseio.com",
         projectId: "meu-controle-financeiro-6d734",
         storageBucket: "meu-controle-financeiro-6d734.firebasestorage.app",
         messagingSenderId: "843220693805",
@@ -109,90 +192,196 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const rtdb = getDatabase(app);
     const despesasCol = collection(db, 'despesas');
+    const investimentosCol = collection(db, 'investimentos'); 
 
     document.addEventListener('DOMContentLoaded', () => {
         let allDespesas = [];
-        let categoriaChart, comparativoChart;
-
+        let allInvestimentos = []; 
+        let evolucaoChart, categoriaChart, tipoChart, metodoChart;
+        
         // --- Controles de UI ---
         const mobileMenuButton = document.getElementById('mobile-menu-button');
         const mobileMenu = document.getElementById('mobile-menu');
+        const globalSearchInput = document.getElementById('globalSearch');
+        const investmentToggle = document.getElementById('includeInvestmentToggle');
 
         mobileMenuButton.addEventListener('click', () => {
             mobileMenu.classList.toggle('hidden');
         });
+        
+        // --- Lógica de Busca ---
+        globalSearchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const searchTerm = globalSearchInput.value;
+                if (searchTerm.length > 0) {
+                    showFilteredList('search', searchTerm);
+                } else {
+                    hideModal();
+                }
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '/') {
+                if (document.activeElement.tagName.toLowerCase() !== 'input') {
+                    e.preventDefault();
+                    globalSearchInput.focus();
+                }
+            }
+        });
+
+        // --- Lógica do Modal ---
+        const modal = document.getElementById('filteredListModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalTableBody = document.getElementById('modalTableBody');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const clearFilterBtn = document.getElementById('clearFilterBtn');
+
+        const hideModal = () => modal.classList.add('hidden');
+        closeModalBtn.addEventListener('click', hideModal);
+        clearFilterBtn.addEventListener('click', hideModal);
+
+        function showFilteredList(filterType, filterValue) {
+            modalTitle.textContent = `Despesas para: ${filterValue}`;
+            modalTableBody.innerHTML = ''; 
+
+            const mesSelecionado = document.getElementById('filtroMes').value;
+            const despesasDoMes = mesSelecionado === 'todos' ? allDespesas : allDespesas.filter(d => d.data.startsWith(mesSelecionado));
+            
+            const despesasFiltradas = despesasDoMes.filter(d => {
+                if (filterType === 'tipo') return d.tipo === filterValue;
+                if (filterType === 'categoria') return d.categoria === filterValue;
+                if (filterType === 'method') return d.method === filterValue;
+                 if (filterType === 'search') {
+                    const searchTerm = filterValue.toLowerCase();
+                    if (!searchTerm) return true;
+                    return d.descricao.toLowerCase().includes(searchTerm) ||
+                           d.categoria.toLowerCase().includes(searchTerm) ||
+                           d.beneficiary.toLowerCase().includes(searchTerm);
+                }
+                return false;
+            }).sort((a,b) => new Date(a.data) - new Date(b.data));
+
+            if (despesasFiltradas.length === 0) {
+                modalTableBody.innerHTML = `<tr><td colspan="6" class="text-center p-6 dark-mode-text">Nenhuma despesa encontrada para este filtro.</td></tr>`;
+            } else {
+                despesasFiltradas.forEach(d => {
+                    const pagantes = d.payers.map(p => `${p.nome} (${p.valor.toLocaleString('pt-BR', {style:'currency', currency: 'BRL'})})`).join(', ');
+                    const ownerName = d.owner ? d.owner.toLowerCase() : '';
+                    const ownerPage = ownerName === 'gui' ? 'gui.html' : (ownerName === 'kakau' ? 'kakau.html' : '#');
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'bg-white border-b dark-mode-card dark-mode-border';
+                    tr.innerHTML = `
+                        <td class="px-6 py-4 font-medium text-gray-900 dark-mode-text">${d.descricao}</td>
+                        <td class="px-6 py-4 dark-mode-text">${new Date(d.data + 'T00:00:00').toLocaleDateString('pt-BR', {timeZone: 'UTC'})}</td>
+                        <td class="px-6 py-4 dark-mode-text">${d.parcelaAtual}/${d.totalParcelas}</td>
+                        <td class="px-6 py-4 dark-mode-text">${d.valorParcela.toLocaleString('pt-BR', {style:'currency', currency: 'BRL'})}</td>
+                        <td class="px-6 py-4 dark-mode-text">${pagantes}</td>
+                        <td class="px-6 py-4"><a href="${ownerPage}" class="text-purple-400 hover:underline">Abrir no ${d.owner}</a></td>
+                    `;
+                    modalTableBody.appendChild(tr);
+                });
+            }
+            modal.classList.remove('hidden');
+        }
 
         // --- Funções de Gráfico ---
+        const chartClickHandler = (evt, elements, chart, filterType) => {
+            if (elements.length > 0) {
+                const clickedIndex = elements[0].index;
+                const label = chart.data.labels[clickedIndex];
+                showFilteredList(filterType, label);
+            }
+        };
+
+        const legendClickHandler = (e, legendItem, legend) => {
+            const chart = legend.chart;
+            const label = legendItem.text;
+            let filterType = '';
+
+            if (chart.canvas.id === 'categoriaChart') filterType = 'categoria';
+            else if (chart.canvas.id === 'tipoChart') filterType = 'tipo';
+            else if (chart.canvas.id === 'metodoChart') filterType = 'method';
+
+            if (filterType) {
+                showFilteredList(filterType, label);
+            }
+        };
+
         const inicializarGraficos = () => {
-            const defaultDoughnutOptions = {
+            const defaultOptions = (title, legendOnClick = false) => ({
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: { 
                     legend: { 
-                        position: 'top',
-                        labels: { color: '#d1d5db' } 
+                        labels: { color: '#d1d5db' },
+                        onClick: legendOnClick ? legendClickHandler : undefined
                     } 
-                }
-            };
-            
-            const defaultBarOptions = {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { 
-                    legend: { 
-                        display: true,
-                        position: 'top',
-                        labels: { color: '#d1d5db' } 
-                    }
                 },
                 scales: {
-                    y: { 
-                        ticks: { color: '#d1d5db' }, 
-                        grid: { color: '#374151' } 
-                    },
-                    x: { 
-                        ticks: { color: '#d1d5db' }, 
-                        grid: { color: 'transparent' } 
-                    }
+                    y: { ticks: { color: '#d1d5db' }, grid: { color: '#374151' } },
+                    x: { ticks: { color: '#d1d5db' }, grid: { color: 'transparent' } }
                 }
-            };
+            });
+            
+            if (evolucaoChart) evolucaoChart.destroy();
+            evolucaoChart = new Chart(document.getElementById('evolucaoChart'), { type: 'line', data: {}, options: defaultOptions('Evolução de Gastos') });
             
             if (categoriaChart) categoriaChart.destroy();
-            categoriaChart = new Chart(document.getElementById('categoriaChart'), { type: 'doughnut', data: {}, options: defaultDoughnutOptions });
+            categoriaChart = new Chart(document.getElementById('categoriaChart'), { type: 'doughnut', data: {}, options: { ...defaultOptions('Gastos por Categoria', true), scales: {}, onClick: (e, el) => chartClickHandler(e, el, categoriaChart, 'categoria') } });
             
-            if (comparativoChart) comparativoChart.destroy();
-            comparativoChart = new Chart(document.getElementById('comparativoChart'), { type: 'bar', data: {}, options: defaultBarOptions });
+            if (tipoChart) tipoChart.destroy();
+            tipoChart = new Chart(document.getElementById('tipoChart'), { type: 'pie', data: {}, options: { ...defaultOptions('Gastos por Tipo', true), scales: {}, onClick: (e, el) => chartClickHandler(e, el, tipoChart, 'tipo') } });
+            
+            if (metodoChart) metodoChart.destroy();
+            metodoChart = new Chart(document.getElementById('metodoChart'), { type: 'bar', data: {}, options: {...defaultOptions('Gastos por Método', true), onClick: (e, el) => chartClickHandler(e, el, metodoChart, 'method')} });
         };
 
         const atualizarDashboard = () => {
+            if(!document.getElementById('evolucaoChart')) return; 
             inicializarGraficos();
+
             const mesSelecionado = document.getElementById('filtroMes').value;
-            
+            const includeInvestment = investmentToggle.checked;
+
             const despesasDoMes = mesSelecionado === 'todos' ? allDespesas : allDespesas.filter(d => d.data.startsWith(mesSelecionado));
+            const investimentosDoMes = mesSelecionado === 'todos' ? allInvestimentos : allInvestimentos.filter(i => i.data.startsWith(mesSelecionado));
+
+            const despesasParaCards = includeInvestment ? despesasDoMes : despesasDoMes.filter(d => d.categoria !== 'Investimento');
 
             let totalPessoalGui = 0;
             let totalPessoalKakau = 0;
             let quitadoPessoalGui = 0;
             let quitadoPessoalKakau = 0;
-            const gastosPorCategoria = {};
 
-            despesasDoMes.forEach(d => {
+            despesasParaCards.forEach(d => {
                 const guiPayer = d.payers.find(p => p.nome === 'Gui');
                 if (guiPayer && !(d.proxy_on_card && d.holder === 'Gui' && d.owner !== 'Gui')) {
                     totalPessoalGui += guiPayer.valor;
-                    gastosPorCategoria[d.categoria] = (gastosPorCategoria[d.categoria] || 0) + guiPayer.valor;
-                    if(guiPayer.pago) quitadoPessoalGui += guiPayer.valor;
+                    if (guiPayer.pago) quitadoPessoalGui += guiPayer.valor;
                 }
-
                 const kakauPayer = d.payers.find(p => p.nome === 'Kakau');
                 if (kakauPayer && !(d.proxy_on_card && d.holder === 'Kakau' && d.owner !== 'Kakau')) {
                     totalPessoalKakau += kakauPayer.valor;
-                    gastosPorCategoria[d.categoria] = (gastosPorCategoria[d.categoria] || 0) + kakauPayer.valor;
-                    if(kakauPayer.pago) quitadoPessoalKakau += kakauPayer.valor;
+                    if (kakauPayer.pago) quitadoPessoalKakau += kakauPayer.valor;
                 }
             });
-            
+
+            if (includeInvestment) {
+                investimentosDoMes.forEach(inv => {
+                    if (inv.contribuinte === 'Gui') {
+                        totalPessoalGui += inv.valor;
+                        quitadoPessoalGui += inv.valor; 
+                    } else if (inv.contribuinte === 'Kakau') {
+                        totalPessoalKakau += inv.valor;
+                        quitadoPessoalKakau += inv.valor;
+                    }
+                });
+            }
+
             const quitadoPessoalTotal = quitadoPessoalGui + quitadoPessoalKakau;
             const pendentePessoalTotal = (totalPessoalGui - quitadoPessoalGui) + (totalPessoalKakau - quitadoPessoalKakau);
 
@@ -204,68 +393,137 @@
                 <div class="bg-white dark-mode-card p-4 rounded-lg shadow"><h3 class="text-sm font-medium text-gray-500 dark-mode-text">Pendente (Pessoal)</h3><p class="mt-1 text-2xl font-semibold text-yellow-500">${pendentePessoalTotal.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'})}</p></div>
             `;
             
+            const gastosPorCategoria = {};
+            const gastosPorTipo = {};
+            const gastosDiariosGui = Array(31).fill(0);
+            const gastosDiariosKakau = Array(31).fill(0);
+
+            despesasDoMes.forEach(d => {
+                const diaIndex = new Date(d.data).getUTCDate() - 1;
+                const guiPayer = d.payers.find(p => p.nome === 'Gui');
+                if (guiPayer && !(d.proxy_on_card && d.holder === 'Gui' && d.owner !== 'Gui')) {
+                    if(diaIndex >= 0) gastosDiariosGui[diaIndex] += guiPayer.valor;
+                    gastosPorCategoria[d.categoria] = (gastosPorCategoria[d.categoria] || 0) + guiPayer.valor;
+                    gastosPorTipo[d.tipo] = (gastosPorTipo[d.tipo] || 0) + guiPayer.valor;
+                }
+                const kakauPayer = d.payers.find(p => p.nome === 'Kakau');
+                if (kakauPayer && !(d.proxy_on_card && d.holder === 'Kakau' && d.owner !== 'Kakau')) {
+                    if(diaIndex >= 0) gastosDiariosKakau[diaIndex] += kakauPayer.valor;
+                    gastosPorCategoria[d.categoria] = (gastosPorCategoria[d.categoria] || 0) + kakauPayer.valor;
+                    gastosPorTipo[d.tipo] = (gastosPorTipo[d.tipo] || 0) + kakauPayer.valor;
+                }
+            });
+            
+            // Adiciona as entradas de investimento da outra coleção ao gráfico de categorias
+            investimentosDoMes.forEach(inv => {
+                gastosPorCategoria['Investimento'] = (gastosPorCategoria['Investimento'] || 0) + inv.valor;
+            });
+
+            const diasNoMes = mesSelecionado === 'todos' || !mesSelecionado ? 31 : new Date(mesSelecionado.split('-')[0], mesSelecionado.split('-')[1], 0).getDate();
+            evolucaoChart.data = {
+                labels: Array.from({length: diasNoMes}, (_, i) => i + 1),
+                datasets: [
+                    { label: 'Gui', data: gastosDiariosGui.slice(0, diasNoMes), borderColor: '#3B82F6', backgroundColor: '#3B82F6', tension: 0.1 },
+                    { label: 'Kakau', data: gastosDiariosKakau.slice(0, diasNoMes), borderColor: '#EC4899', backgroundColor: '#EC4899', tension: 0.1 }
+                ]
+            };
+            evolucaoChart.update();
+
             categoriaChart.data = {
                 labels: Object.keys(gastosPorCategoria),
-                datasets: [{ 
-                    data: Object.values(gastosPorCategoria), 
-                    backgroundColor: ['#8B5CF6', '#F59E0B', '#10B981', '#3B82F6', '#EC4899', '#6366F1', '#D946EF'],
-                    borderColor: '#1f2937',
-                    borderWidth: 2
-                }]
+                datasets: [{ data: Object.values(gastosPorCategoria), backgroundColor: ['#8B5CF6', '#F59E0B', '#10B981', '#3B82F6', '#EC4899', '#6366F1', '#D946EF'], borderColor: '#1f2937' }]
             };
             categoriaChart.update();
             
-            comparativoChart.data = {
-                labels: ['Gastos Pessoais'],
-                datasets: [
-                    {
-                        label: 'Gui',
-                        data: [totalPessoalGui],
-                        backgroundColor: '#3B82F6',
-                        borderColor: '#2563EB',
-                        borderWidth: 1
-                    },
-                    {
-                        label: 'Kakau',
-                        data: [totalPessoalKakau],
-                        backgroundColor: '#EC4899',
-                        borderColor: '#DB2777',
-                        borderWidth: 1
-                    }
-                ]
+            tipoChart.data = {
+                labels: Object.keys(gastosPorTipo),
+                datasets: [{ data: Object.values(gastosPorTipo), backgroundColor: ['#EF4444', '#F97316', '#EAB308'], borderColor: '#1f2937' }]
             };
-            comparativoChart.update();
+            tipoChart.update();
+
+             const gastosPorMetodo = despesasDoMes.reduce((acc, d) => {
+                acc[d.method] = (acc[d.method] || 0) + d.valorParcela;
+                return acc;
+            }, {});
+
+            metodoChart.data = {
+                labels: Object.keys(gastosPorMetodo),
+                datasets: [{ label: 'Valor Total', data: Object.values(gastosPorMetodo), backgroundColor: '#8B5CF6' }]
+            };
+            metodoChart.update();
         };
 
         const popularFiltroMes = () => {
             const filtroMes = document.getElementById('filtroMes');
             const mesAtual = new Date().toISOString().substring(0, 7);
-            const mesesComDados = allDespesas.map(d => d.data.substring(0, 7));
+            const mesesComDados = [...new Set([...allDespesas.map(d => d.data.substring(0, 7)), ...allInvestimentos.map(i => i.data.substring(0,7))])];
             const todosOsMeses = [...new Set([mesAtual, ...mesesComDados])].sort().reverse();
             
-            filtroMes.innerHTML = '';
-            if (todosOsMeses.length === 0 || (todosOsMeses.length === 1 && !todosOsMeses[0])) {
-                filtroMes.innerHTML = '<option value="">Nenhum registro</option>';
-                return;
+            filtroMes.innerHTML = '<option value="todos">Todo o Período</option>';
+            if (todosOsMeses.length > 1 || (todosOsMeses.length > 0 && todosOsMeses[0])) {
+                 todosOsMeses.forEach(mes => {
+                    if(!mes) return;
+                    const [ano, mesNum] = mes.split('-');
+                    const nomeMes = new Date(Date.UTC(ano, mesNum - 1, 2)).toLocaleString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+                    filtroMes.innerHTML += `<option value="${mes}">${nomeMes}</option>`;
+                });
+            } else {
+                 const [ano, mesNum] = mesAtual.split('-');
+                 const nomeMes = new Date(Date.UTC(ano, mesNum - 1, 2)).toLocaleString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+                 filtroMes.innerHTML += `<option value="${mesAtual}">${nomeMes}</option>`;
             }
-
-            todosOsMeses.forEach(mes => {
-                if(!mes) return;
-                const [ano, mesNum] = mes.split('-');
-                const nomeMes = new Date(Date.UTC(ano, mesNum - 1, 2)).toLocaleString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-                filtroMes.innerHTML += `<option value="${mes}">${nomeMes}</option>`;
-            });
             
             filtroMes.value = mesAtual;
         };
+        
+        // --- Lógica de Presença em Tempo Real ---
+        const setupPresence = (userName, otherUserName, indicatorId, mobileIndicatorId) => {
+            const userStatusDatabaseRef = ref(rtdb, '/status/' + userName);
+            const otherUserStatusDatabaseRef = ref(rtdb, '/status/' + otherUserName);
+            onValue(otherUserStatusDatabaseRef, (snapshot) => {
+                const status = snapshot.val();
+                const indicator = document.getElementById(indicatorId);
+                const mobileIndicator = document.getElementById(mobileIndicatorId);
+                const indicators = [indicator, mobileIndicator];
 
+                indicators.forEach(ind => {
+                    if (ind) {
+                        if (status && status.state === 'online') {
+                            ind.classList.remove('bg-gray-500');
+                            ind.classList.add('bg-green-500');
+                            ind.title = 'Online';
+                        } else {
+                            ind.classList.remove('bg-green-500');
+                            ind.classList.add('bg-gray-500');
+                            if (status && status.last_changed) {
+                                const lastSeen = new Date(status.last_changed).toLocaleString('pt-BR');
+                                ind.title = `Visto por último: ${lastSeen}`;
+                            } else {
+                                ind.title = 'Offline';
+                            }
+                        }
+                    }
+                });
+            });
+        };
+
+        setupPresence('Gui', 'Kakau', 'kakauStatusIndicator', 'kakauStatusIndicator-mobile');
+        setupPresence('Kakau', 'Gui', 'guiStatusIndicator', 'guiStatusIndicator-mobile');
+        
         onSnapshot(despesasCol, (snapshot) => {
             allDespesas = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             popularFiltroMes();
             atualizarDashboard();
         });
 
+        onSnapshot(investimentosCol, (snapshot) => {
+            allInvestimentos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            popularFiltroMes();
+            atualizarDashboard();
+        });
+
         document.getElementById('filtroMes').addEventListener('change', atualizarDashboard);
+        investmentToggle.addEventListener('change', atualizarDashboard);
     });
 </script>
 </body>
